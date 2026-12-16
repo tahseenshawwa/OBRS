@@ -65,7 +65,7 @@ class CheckoutModel {
   @Transactional
   long reserveAndCreateOrder(
       long u, CheckoutQuoteRequest d, UUID key, String signature, PaymentChoice choice) {
-    boolean cash = choice == PaymentChoice.cash;
+    PaymentStrategy payment = PaymentStrategyFactory.create(choice);
     carts.lock(u);
     var previous =
         db.query("select order_id from orders where checkout_request_key=? and user_id=?", key, u);
@@ -91,7 +91,7 @@ values(?,?,?,?,?,?,?,?,'EGP',?) returning order_id
             d.method(),
             "OB-" + UUID.randomUUID().toString().substring(0, 12),
             q.method().get("name"),
-            cash ? "confirmed" : "payment_pending",
+            payment.initialStatus(),
             q.cart().subtotal(),
             q.method().get("fee"),
             q.total(),
@@ -129,8 +129,8 @@ values(?,?,?,?,?,?,?,?,?)
             + " values(?,?,?,?,?,'EGP','initiated')",
         order,
         UUID.randomUUID(),
-        cash ? "Store" : "Local",
-        cash ? "Cash on delivery" : "Sandbox wallet",
+        payment.provider(),
+        payment.method(),
         q.total());
     audit("reserved", order);
     return order;

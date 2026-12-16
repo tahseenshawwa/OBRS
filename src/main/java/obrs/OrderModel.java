@@ -99,15 +99,8 @@ and exists(select 1 from payments where order_id=? and status='succeeded')
             "select o.status,p.method from orders o join payments p using(order_id) where"
                 + " order_id=? for update of o,p",
             id);
-    boolean cash = "Cash on delivery".equals(row.get("method"));
-    check(!cash || !next.equals("delivered"), "Confirm cash collection to deliver this order.");
-    String current =
-        switch (next) {
-          case "processing" -> cash ? "confirmed" : "paid";
-          case "shipped" -> "processing";
-          case "delivered" -> "shipped";
-          default -> throw new IllegalArgumentException("Invalid status.");
-        };
+    PaymentStrategy payment = PaymentStrategyFactory.fromMethod((String) row.get("method"));
+    String current = payment.requiredStatus(next);
     db.change(
         "update orders set status=?,updated_at=now() where order_id=? and status=? and"
             + " cancellation_requested_at is null",
