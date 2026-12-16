@@ -1,6 +1,6 @@
 # Implementation status · 16 December 2026
 
-All six modules implemented. The final Java 17 Maven package completed with thirteen PostgreSQL integration tests passed, none failed or skipped. See ../evidence/tests.txt and the test method mapping in traceability.md. The tests include database constraints, session revocation, CSRF rejection, foreign records, simultaneous last-copy checkout, stale quotes, checkout replay, authenticated HTTP callbacks, payment replay and conflict, stock release, refunds, fulfillment and reports.
+All six modules implemented. The payment refactor passed 3 strategy tests and 13 integration tests in evidence/bonus-tests.txt. The final Java 17 Maven package completed with thirteen PostgreSQL integration tests passed, none failed or skipped. See ../evidence/tests.txt and the test method mapping in traceability.md. The tests include database constraints, session revocation, CSRF rejection, foreign records, simultaneous last-copy checkout, stale quotes, checkout replay, authenticated HTTP callbacks, payment replay and conflict, stock release, refunds, fulfillment and reports.
 
 ## Final demonstration
 
@@ -32,7 +32,8 @@ Initial checks found a proxied Spring bean field access error, a template expres
 
 - Reports use inclusive UTC settlement dates. Low stock means at most three sellable copies. Sandbox payment uncertainty keeps reservations until verified resolution. The single supported sandbox method is a test wallet. No real payment, carrier, refund or external email integration.
 - The six modules share a Java package. Typed records and SQL projections replace some UML DTOs. Controller paths use Spring path variables. Address changes have their own endpoint. Spring transaction annotations provide transaction boundaries. Shipment creation and dispatch happen together. Demo.java supplies the environment-gated seed.
-- The merged 94-page SRS v3.1, 59 original diagrams and 16 extension diagrams with editable sources, 11-page test register and automated Edge video are in submission/. The student reports manual use. The print forms leave outcomes and evidence blank. The bonus appendix covers two UML diagrams, three patterns and responsive screenshots. Jira reconciliation and GitHub usage remain unverified. No external Jira or GitHub changes. Proposed OBRS-24 correction is Java 17 / Spring Boot / Spring MVC / Thymeleaf.
+- The merged 94-page SRS v3.1, 59 original diagrams and 16 extension diagrams with editable sources, 11-page test register and automated Edge video are in submission/. The student reports manual use. The print forms leave outcomes and evidence blank. The bonus appendix covers two UML diagrams, five patterns and responsive screenshots. Jira reconciliation and GitHub usage remain unverified. No external Jira or GitHub changes. Proposed OBRS-24 correction is Java 17 / Spring Boot / Spring MVC / Thymeleaf.
 - NFR-02, 04, 07 and 11 have implementation and partial verification. No measured coverage percentage. NFR-03 and 08 have responsive browser evidence only. NFR-10 has access controls and an operator procedure. NFR-01, 05, 06 and 09 require performance, hosting, scaling and restore exercises. Cross-browser, TLS, accessibility and production readiness remain unverified.
+
 
 

@@ -1,0 +1,8 @@
+-------------------------------------------------------------------------------
+Test set: obrs.PaymentStrategyTest
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.088 s -- in obrs.PaymentStrategyTest
+-------------------------------------------------------------------------------
+Test set: obrs.StoreTest
+-------------------------------------------------------------------------------
+Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 12.88 s -- in obrs.StoreTest
