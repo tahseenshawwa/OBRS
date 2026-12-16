@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<section class="hero"><div><h1>Your next chapter</h1><p>Find new and pre-owned books.</p><a class="btn" href="/books">Explore books</a></div></section>
+<form action="/books" class="search"><input aria-label="Search books" name="q" placeholder="Search by title, author or ISBN"><button>Search</button></form>
+<div class="rowline"><h2>Available books</h2><a href="/books">All books →</a></div>
+<div th:replace="~{books :: cards(${books})}"></div>
+</main></body></html>

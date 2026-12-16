@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<a href="/books">← All books</a><section class="detail">
+<div th:replace="~{books :: cover}"></div>
+<div><small>[[${b.category}]]</small><h1>[[${b.title}]]</h1><h3>[[${b.writer}]]</h3><p>[[${b.description}]]</p>
+<p>[[${b.isbn13==null?'Book code '+b.internal_code:'ISBN '+b.isbn13}]] · [[${b.publisher}]] [[${b.publication_year}]] [[${b.edition}]]</p>
+<div class="panel rowline" th:each="v:${variants}"><img class="copy" th:if="${v.has_photo}" th:src="${'/listings/'+v.submission_id+'/photo'}" alt="Actual copy"><div><b class="condition">[[${v.condition}]] · EGP [[${v.unit_price}]]</b><br>[[${v.condition_notes}]] · [[${v.available}]] left<p th:if="${v.submission_id!=null}">Reader copy · [[${v.copy_description}]]</p></div><form th:replace="~{books :: add(${v})}"></form></div></div></section>
+</main></body></html>

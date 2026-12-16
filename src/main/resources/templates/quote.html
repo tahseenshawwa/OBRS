@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<h1>Secure checkout</h1><div class="steps"><span>1 &nbsp; Details</span><b>2 &nbsp; Shipping</b><span>3 &nbsp; Payment</span></div>
+<div class="split"><section class="panel"><h2>Review delivery</h2>
+<h3>[[${q.method.name}]]</h3><p>Estimated delivery in [[${q.method.estimated_days_min}]]–[[${q.method.estimated_days_max}]] days</p>
+<h3>Shipping</h3><div th:replace="~{quote :: location(${q.shipping})}"></div>
+<h3>Billing</h3><p th:if="${q.billing.address_id==q.shipping.address_id}">Same as shipping address</p><th:block th:unless="${q.billing.address_id==q.shipping.address_id}"><div th:replace="~{quote :: location(${q.billing})}"></div></th:block><a href="/checkout">Edit details</a></section>
+<section class="panel sage"><div th:replace="~{cart :: summary(${q.cart})}"></div>
+<div class="rowline">Shipping <b>EGP [[${q.method.fee}]]</b></div><h3>Total · EGP [[${q.total}]]</h3>
+<form action="/checkout/confirm" method="post"><input type="hidden" name="_csrf" th:value="${proof}">
+<input type="hidden" name="shipping" th:value="${q.shipping.address_id}">
+<input type="hidden" name="billing" th:value="${q.billing.address_id}">
+<input type="hidden" name="method" th:value="${q.method.method_id}">
+<input type="hidden" name="key" th:value="${q.key}">
+<input type="hidden" name="signature" th:value="${q.signature}">
+<fieldset class="payment-options"><legend>3 · Payment method</legend>
+<label><input type="radio" name="choice" value="cash" checked required><span>Cash on delivery<small>Pay EGP [[${q.total}]] when your books arrive.</small></span></label>
+<label><input type="radio" name="choice" value="online"><span>Online payment<small>Demo wallet · No real money is charged.</small></span></label>
+</fieldset><button class="w-100">Place order</button></form></section></div>
+<th:block th:if="false"><p th:fragment="location(a)">[[${a.recipient}]] · [[${a.phone}]]<br>[[${a.line1}]] [[${a.line2}]], [[${a.city}]] [[${a.region}]] [[${a.postal_code}]], [[${a.country}]]</p></th:block>
+</main></body></html>

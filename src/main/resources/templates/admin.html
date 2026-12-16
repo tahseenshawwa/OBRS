@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<h1>Dashboard</h1><p>Store activity and order management</p>
+<div class="metrics"><a href="/admin/catalog">Books<b>[[${metrics.books}]]</b></a><a href="/admin/orders">Orders<b>[[${metrics.orders}]]</b></a><a href="/admin/inventory">Low stock<b>[[${metrics.low}]]</b></a></div>
+<h2 class="mt-4">Recent orders</h2><div th:replace="~{orders :: list}"></div>
+</main></body></html>

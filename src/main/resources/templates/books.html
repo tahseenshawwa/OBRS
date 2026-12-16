@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<h1>Books</h1>
+<form class="panel" action="/books">
+<div class="search"><input aria-label="Search books" name="q" th:value="${filter.q}" placeholder="Title, author, ISBN or category"><button>Search</button></div>
+<div class="fields">
+<label>Category<select name="category"><option value="">All categories</option><option th:each="c:${categories}" th:if="${c.is_active}" th:selected="${c.name == filter.category}" th:text="${c.name}"></option></select></label>
+<label>Condition<select name="condition"><option value="">Any condition</option><option th:each="v:${ {'new','used'} }" th:selected="${v == filter.condition}" th:text="${v}"></option></select></label>
+<label>Sort by<select name="sort"><option value="">Featured</option><option value="title" th:selected="${filter.sort=='title'}">Title A–Z</option><option value="low" th:selected="${filter.sort=='low'}">Lowest price</option><option value="high" th:selected="${filter.sort=='high'}">Highest price</option></select></label>
+<label><input type="checkbox" name="available" th:checked="${filter.available!=null}"> In stock only</label><button>Apply filters</button></div></form>
+<div class="rowline"><h2>[[${result.total}]] [[${result.total==1?'result':'results'}]]</h2><a href="/books">Clear filters</a></div>
+<div th:replace="~{books :: cards(${result.rows})}"></div>
+<div class="rowline"><a th:each="n:${ {result.number - 1,result.number + 1} }" th:if="${n>0 and (n-1)*9 lt result.total}" th:href="@{/books(p=${n},q=${filter.q},category=${filter.category},condition=${filter.condition},sort=${filter.sort},available=${filter.available})}" th:text="${n lt result.number?'← Previous':'Next →'}"></a></div>
+<th:block th:if="false">
+<div th:fragment="cards(rows)" class="shelf">
+<p th:if="${rows.isEmpty()}">No matching books. Try another search or clear your filters.</p>
+<article th:each="b:${rows}">
+<a th:href="@{/books/{id}(id=${b.book_id})}" class="jacket"><th:block th:fragment="cover"><img th:if="${b.has_photo}" class="photo" th:src="${'/listings/'+b.submission_id+'/photo'}" th:alt="${b.title}"><div th:unless="${b.has_photo}" class="cover" th:classappend="${'tone'+(b.book_id%6)}"><span>[[${b.title}]]</span><i></i><small>[[${b.writer}]]</small></div></th:block></a>
+<div class="cardtext"><h3><a th:href="@{/books/{id}(id=${b.book_id})}">[[${b.title}]]</a></h3>
+<small>[[${b.writer}]]</small><div class="condition">[[${b.condition}]] · [[${b.available}]] left</div><b>EGP [[${b.unit_price}]]</b>
+<form th:fragment="add(b)" th:unless="${staff}" method="post" action="/cart/items"><input type="hidden" name="_csrf" th:value="${proof}">
+<input type="hidden" name="variantId" th:value="${b.variant_id}"><input type="hidden" name="quantity" value="1">
+<button name="action" value="add" th:disabled="${b.available==0 or (uid!=null and b.seller_id==uid)}" th:text="${uid!=null and b.seller_id==uid?'Your copy':b.available>0?'Add to cart':'Out of stock'}"></button></form>
+</div></article></div></th:block>
+</main></body></html>

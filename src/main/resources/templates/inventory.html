@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<h1>Inventory</h1><p>Low stock includes active variants with three or fewer copies available.</p><div class="scroll"><table>
+<thead><tr><th>Book</th><th>SKU</th><th>Reserved</th><th>Available</th><th>On hand</th></tr></thead>
+<tbody><tr th:each="v:${items}"><td data-label="Book">[[${v.title}]] · [[${v.condition}]]</td><td data-label="SKU">[[${v.sku}]]</td><td data-label="Reserved">[[${v.reserved_qty}]]</td><td data-label="Available">[[${v.available}]]</td><td data-label="On hand">
+<span th:if="${v.submission_id!=null}">[[${v.on_hand_qty}]] · Consignment</span><form th:if="${v.submission_id==null}" method="post" th:action="${'/admin/inventory/'+v.variant_id}"><input type="hidden" name="_csrf" th:value="${proof}"><input type="number" aria-label="On hand" name="qty" required th:min="${v.reserved_qty}" th:value="${v.on_hand_qty}"> <button>Save</button></form></td></tr></tbody></table></div>
+</main></body></html>

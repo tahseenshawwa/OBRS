@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<h1>My profile</h1>
+<form class="panel fields" method="post" action="/profile"><input type="hidden" name="_csrf" th:value="${proof}">
+<label>Full name<input name="name" required th:value="${profile.person.full_name}"></label>
+<label>Phone<input name="phone" th:value="${profile.person.phone}"></label><button>Save profile</button></form>
+<h2>Saved addresses</h2><p th:if="${profile.addresses.isEmpty()}">No saved addresses yet.</p>
+<details th:each="a:${profile.addresses}"><summary>[[${a.line1}]], [[${a.city}]]</summary><form th:replace="~{profile :: address(${a},false)}"></form></details>
+<h3>Add an address</h3><div class="panel"><form th:replace="~{profile :: address(${null},false)}"></form></div>
+<th:block th:if="false"><form th:fragment="address(a,checkout)" method="post" action="/addresses"><input type="hidden" name="_csrf" th:value="${proof}">
+<input type="hidden" name="addressId" th:value="${a==null?0:a.address_id}">
+<input type="hidden" name="checkout" th:value="${checkout}">
+<div class="fields">
+<label>Recipient<input name="recipient" th:value="${a?.recipient}" required></label>
+<label>Phone<input name="phone" th:value="${a?.phone}" required></label>
+<label>Street and building<input name="line1" th:value="${a?.line1}" required></label>
+<label>Apartment<input name="line2" th:value="${a?.line2}" ></label>
+<label>City<input name="city" th:value="${a?.city}" required></label>
+<label>Region<input name="region" th:value="${a?.region}" ></label>
+<label>Postal code<input name="postalCode" th:value="${a?.postal_code}" ></label>
+<label>Country<input name="country" th:value="${a?.country}" required></label>
+<button>Save address</button><button th:if="${a!=null}" class="quiet" name="remove" value="true" formnovalidate>Remove</button></div></form></th:block>
+</main></body></html>

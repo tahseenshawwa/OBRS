@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<section class="panel narrow">
+<h1 th:text="${mode=='register'?'Create account':(mode=='login'?'Sign in':(mode=='reset'?'New password':'Reset password'))}"></h1>
+<p th:if="${param.sent}">If the account is active, check the local outbox for a reset link.</p>
+<p th:if="${param.created}">Account created. Sign in to continue.</p><p th:if="${param.changed}">Password updated.</p>
+<form method="post" th:action="${mode=='forgot'?'/auth/reset/request':'/auth/'+mode}"><input type="hidden" name="_csrf" th:value="${proof}">
+<label th:if="${pending and mode=='login'}"><input type="checkbox" name="resume" value="yes" checked> Add my selected book after sign-in</label>
+<label th:if="${mode=='register'}">Full name<input name="name" required maxlength="120"></label>
+<label th:unless="${mode=='reset'}">Email<input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+<input th:if="${mode=='reset'}" type="hidden" name="token" th:value="${param.token}">
+<label th:unless="${mode=='forgot'}">Password · 8 or more characters<input type="password" name="password" required minlength="8"></label>
+<button th:text="${mode=='login'?'Sign in':(mode=='forgot'?'Send reset link':(mode=='register'?'Register':'Save password'))}"></button></form>
+<div class="rowline" th:if="${mode=='login'}"><a href="/auth/register">Create account</a><a href="/auth/forgot">Forgot password?</a></div>
+<a th:unless="${mode=='login'}" href="/auth/login">Back to sign in</a></section>
+</main></body></html>

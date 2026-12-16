@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<p role="alert" th:if="${param.unavailable}">This copy could not be added. Check its availability or choose another copy.</p>
+<h1>Your cart</h1><a href="/books">← Continue browsing</a>
+<p class="panel" th:if="${cart.items.isEmpty()}">Your cart is empty. Choose a book to start.</p>
+<div th:unless="${cart.items.isEmpty()}" class="split">
+<section><article class="panel rowline" th:each="i:${cart.items}">
+<div><h3>[[${i.title}]]</h3>[[${i.condition}]] · EGP [[${i.price}]] each
+<p th:unless="${i.valid()}">Unavailable quantity. Reduce or remove this item.</p></div>
+<form method="post" action="/cart/items" class="fields"><input type="hidden" name="_csrf" th:value="${proof}">
+<input type="hidden" name="variantId" th:value="${i.variantId}"><label>Quantity<input type="number" name="quantity" min="1" th:value="${i.quantity}" required></label>
+<button name="action" value="update">Update</button><button class="quiet" name="action" value="remove" formnovalidate>Remove</button></form></article></section>
+<div class="panel sage"><div th:replace="~{cart :: summary(${cart})}"></div><a th:if="${cart.valid()}" href="/checkout" class="btn">Secure checkout</a></div></div>
+<th:block th:if="false"><div th:fragment="summary(bag)"><h2>Order summary</h2>
+<div th:each="i:${bag.items}" class="rowline"><span>[[${i.quantity}]] × [[${i.title}]] · [[${i.condition}]]</span><b>EGP [[${i.total()}]]</b></div>
+<hr><div class="rowline">Subtotal <b>EGP [[${bag.subtotal()}]]</b></div></div></th:block>
+</main></body></html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<h1>Secure checkout</h1><div class="steps"><b>1 &nbsp; Details</b><span>2 &nbsp; Shipping</span><span>3 &nbsp; Payment</span></div>
+<div class="split"><section>
+<h2 class="mt-4">Shipping details</h2>
+<details th:open="${addresses.isEmpty()}"><summary>Add an address</summary><form th:replace="~{profile :: address(${null},true)}"></form></details>
+<details th:each="a:${addresses}"><summary>Edit [[${a.line1}]]</summary><form th:replace="~{profile :: address(${a},true)}"></form></details>
+<form th:unless="${addresses.isEmpty()}" action="/checkout/quote" method="post"><input type="hidden" name="_csrf" th:value="${proof}">
+<label>Shipping address<select name="shipping" required><option th:each="a:${addresses}" th:value="${a.address_id}">[[${a.recipient}]] · [[${a.line1}]], [[${a.city}]]</option></select></label>
+<label>Billing address<select name="billing" required><option th:each="a:${addresses}" th:value="${a.address_id}">[[${a.recipient}]] · [[${a.line1}]], [[${a.city}]]</option></select></label>
+<label>Shipping method<select name="method" required><option th:each="m:${methods}" th:value="${m.method_id}">[[${m.name}]] · [[${m.estimated_days_min}]]–[[${m.estimated_days_max}]] days · EGP [[${m.fee}]]</option></select></label>
+<button th:disabled="${!cart.valid()}">Review order</button></form></section>
+<section class="panel sage"><div th:replace="~{cart :: summary(${cart})}"></div><a href="/cart">Edit cart</a></section></div>
+</main></body></html>

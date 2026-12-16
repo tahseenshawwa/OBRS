@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<section th:with="o=${order.info},cash=${order.info.payment_method=='Cash on delivery'},base=${'/admin/orders/'+order.info.order_id}">
+<h1>Order [[${o.order_number}]]</h1>
+<p>[[${#dates.format(o.created_at,'dd MMM yyyy HH:mm')}]] · <span class="tag">[[${#strings.replace(o.status,'_',' ')}]]</span> · [[${cash?'Cash on delivery':'Online payment'}]] · [[${o.payment=='succeeded'?'Paid':(cash and o.payment=='initiated'?'Unpaid':#strings.replace(o.payment,'_',' '))}]]</p>
+<section class="panel sage" th:if="${cash and o.payment=='initiated'}">
+<h2>Cash on delivery</h2><p th:if="${!staff}">Your order is confirmed. Pay EGP [[${o.total}]] on delivery. No online payment is needed.</p>
+<p th:if="${staff}">Collect EGP [[${o.total}]] on delivery. Confirm receipt only after collecting the full amount.</p></section>
+<section class="panel sage" th:if="${!staff and o.status=='payment_pending'}">
+<h2>Online payment</h2><p>Demo wallet · No real money will be charged.</p>
+<p th:if="${o.payment=='needs_review'}">Payment awaiting verification. Your books remain reserved.</p>
+<form method="post" th:action="${'/sandbox/'+o.order_id}"><input type="hidden" name="_csrf" th:value="${proof}">
+<button name="action" value="pay">Pay EGP [[${o.total}]]</button></form></section>
+<div class="split"><section class="panel"><h2>Order summary</h2>
+<div class="rowline" th:each="i:${order.lines}"><div>[[${i.quantity}]] × [[${i.title_snapshot}]] · [[${i.condition_snapshot}]]<br><small>[[${i.isbn_snapshot ?: i.internal_code_snapshot}]] · EGP [[${i.unit_price_snapshot}]] each</small></div><b>EGP [[${i.line_total}]]</b></div>
+<hr><div class="rowline">[[${o.method_name_snapshot}]] <b>EGP [[${o.shipping_fee}]]</b></div><h3>Total · EGP [[${o.total}]]</h3>
+<div th:if="${o.shipment!=null}"><h3>Tracking · [[${o.shipment}]]</h3>[[${o.carrier}]] · [[${o.tracking_number}]] [[${o.delivered_at}]]</div></section>
+<div class="panel"><section th:each="a:${order.addresses}"><h3 class="text-capitalize">[[${a.address_type}]]</h3><div th:replace="~{quote :: location(${a})}"></div></section></div></div>
+<form th:if="${!staff and (o.status=='confirmed' or o.status=='payment_pending')}" method="post" th:action="${cash?'/orders/'+o.order_id+'/cancel':'/sandbox/'+o.order_id}"><input type="hidden" name="_csrf" th:value="${proof}"><button class="quiet" name="action" value="cancel">Cancel order</button></form>
+<th:block th:if="${o.status=='paid'}">
+<form th:if="${!staff and o.cancellation_requested_at==null}" method="post" th:action="${'/orders/'+o.order_id+'/cancel'}"><input type="hidden" name="_csrf" th:value="${proof}"><button class="quiet">Request cancellation</button></form>
+<p th:if="${o.cancellation_requested_at!=null}">Cancellation requested. [[${o.status=='paid'?'Awaiting manual refund confirmation.':'Resolve payment in the sandbox before stock can be released.'}]]</p></th:block>
+<th:block th:if="${staff}">
+<p th:if="${o.refund_confirmation_ref!=null}">Manual refund · [[${o.refund_confirmation_ref}]]</p>
+<form th:if="${o.status=='paid' and o.cancellation_requested_at!=null}" class="fields" method="post" th:action="${base+'/authorize-cancel'}"><input type="hidden" name="_csrf" th:value="${proof}"><label>Confirmed manual refund reference<input name="reference" required minlength="5"></label><button>Authorize cancellation</button></form>
+<form th:if="${(o.status=='paid' or o.status=='confirmed') and o.cancellation_requested_at==null}" method="post" th:action="${base+'/fulfillment'}"><input type="hidden" name="_csrf" th:value="${proof}"><button name="next" value="processing">Start processing</button></form>
+<form class="fields panel" th:if="${o.status=='processing' or o.status=='shipped'}" method="post" th:action="${base+(o.status=='processing'?'/fulfillment':'/tracking')}"><input type="hidden" name="_csrf" th:value="${proof}">
+<label>Carrier<input name="carrier" required th:value="${o.carrier}"></label><label>Tracking number<input name="tracking" required th:value="${o.tracking_number}"></label>
+<button name="next" value="shipped" th:text="${o.status=='processing'?'Ship order':'Update tracking'}"></button></form>
+<form th:if="${cash and o.status=='shipped'}" method="post" th:action="${base+'/collect'}"><input type="hidden" name="_csrf" th:value="${proof}"><button>Confirm EGP [[${o.total}]] collected &amp; delivered</button></form>
+<form th:if="${!cash and o.status=='shipped'}" method="post" th:action="${base+'/fulfillment'}"><input type="hidden" name="_csrf" th:value="${proof}"><button name="next" value="delivered">Mark delivered</button></form></th:block></section>
+</main></body></html>

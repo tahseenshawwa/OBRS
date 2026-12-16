@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<h1>Customers</h1><form class="search"><input aria-label="Name or email" name="search" placeholder="Name or email" th:value="${param.search}"><button>Search</button></form>
+<p th:if="${customers.isEmpty()}">No customers found.</p><div class="scroll"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th><th>Access</th></tr></thead>
+<tbody><tr th:each="c:${customers}"><td data-label="Name">[[${c.full_name}]]</td><td data-label="Email">[[${c.email}]]</td><td data-label="Phone">[[${c.phone}]]</td><td data-label="Status">[[${c.status}]]</td>
+<td data-label="Access"><form method="post" th:action="${'/admin/customers/'+c.user_id+'/status'}"><input type="hidden" name="_csrf" th:value="${proof}"><button name="status" th:value="${c.status=='active'?'suspended':'active'}" th:text="${c.status=='active'?'Suspend':'Reactivate'}"></button></form></td></tr></tbody></table></div>
+</main></body></html>

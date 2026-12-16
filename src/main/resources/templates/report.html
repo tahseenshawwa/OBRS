@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<h1>Sales reports</h1><p>Settled orders by payment date · UTC · excludes failed and cancelled orders</p>
+<form action="/admin/reports" class="panel fields"><label>From<input type="date" name="from" th:value="${from}" required></label><label>To<input type="date" name="to" th:value="${to}" required></label><button>Run report</button></form>
+<div class="metrics"><div>Orders<b>[[${report.count}]]</b></div><div>Books · EGP<b>[[${report.sales}]]</b></div><div>Shipping · EGP<b>[[${report.shipping}]]</b></div></div>
+<h2 class="mt-4">Total · EGP [[${report.total}]]</h2>
+</main></body></html>

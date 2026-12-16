@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" th:fragment="shell(content)">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OBRS · New and pre-owned books</title>
+<link rel="stylesheet" href="/webjars/bootstrap/5.3.3/css/bootstrap.min.css">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/site.js?v=4"></script>
+</head>
+<body>
+<header><nav class="wrap">
+<a class="logo" href="/"><svg viewBox="0 0 36 32" width="34" aria-hidden="true"><path fill="currentColor" d="M1 4Q10 2 17 7V30Q9 25 1 26ZM35 4Q26 2 19 7V30Q27 25 35 26Z"/></svg> OBRS</a>
+<button id="menu" aria-expanded="false" aria-controls="links">Menu ☰</button>
+<div id="links">
+<a href="/">Home</a><a href="/books">Books</a><a href="/#about">About</a>
+<a th:if="${staff}" href="/admin">Workspace</a>
+<th:block th:unless="${staff}"><a href="/sell">Sell your book</a><a th:if="${uid}" href="/listings">My listings</a><a href="/cart">Cart ([[${count ?: 0}]])</a>
+<a th:if="${uid}" href="/orders">Orders</a><a th:if="${uid}" href="/profile">Profile</a></th:block>
+<a class="btn" th:unless="${uid}" href="/auth/login">Sign in</a>
+<form th:if="${uid}" method="post" action="/auth/logout"><input type="hidden" name="_csrf" th:value="${proof}"><button class="quiet">Sign out</button></form>
+</div></nav></header>
+<div class="wrap body" th:classappend="${staff == true ? 'workspace':''}">
+<aside th:if="${staff}"><strong>Store admin</strong><a href="/admin">Dashboard</a><a href="/admin/catalog">Books</a><a href="/admin/listings">Book submissions</a><a href="/admin/inventory">Inventory</a><a href="/admin/orders">Orders</a><a href="/admin/customers">Customers</a><a href="/admin/reports">Reports</a></aside>
+<div class="canvas"><p class="alert alert-success" th:if="${param.saved}">Changes saved.</p>
+<main th:replace="${content}"></main></div></div>
+<footer class="wrap" id="about"><b>About OBRS</b> &nbsp; We bring new and pre-owned books together so every copy can find its next reader. <a href="/books">Browse books →</a></footer>
+</body></html>

@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<div class="rowline"><h1>Sell your book</h1><a href="/listings">My listings →</a></div>
+<div class="split">
+<form class="panel" action="/sell" method="post" enctype="multipart/form-data"><input type="hidden" name="_csrf" th:value="${proof}">
+<h2>Book details</h2>
+<label>Title<input name="title" required maxlength="250"></label>
+<div class="fields mb-3"><label>Author<input name="author" required maxlength="150"></label>
+<label>ISBN-13 · optional<input name="isbn" placeholder="Leave blank if unknown" aria-describedby="isbn-help"></label></div><p id="isbn-help">No ISBN? Leave it blank and we’ll create a book code for you.</p>
+<label>Category<select name="category" required><option value="">Choose category</option><option th:each="c:${categories}" th:if="${c.is_active}" th:value="${c.category_id}" th:text="${c.name}"></option></select></label>
+<label>Book description<textarea name="description" required maxlength="2000" rows="3"></textarea></label>
+<label>Condition of your copy<input name="notes" placeholder="Light wear, no missing pages" maxlength="250" required></label>
+<label>Asking price · EGP<input name="price" type="number" step=".01" min=".01" required></label>
+<label>Photo of your copy · optional<input name="photo" type="file" accept="image/jpeg,image/png"></label>
+<p>JPEG or PNG up to 3 MB. Keep personal details out of the photo.</p>
+<button>Submit for review</button>
+</form>
+<section class="sage panel"><h2>How it works</h2><p>Submit one used copy. The store team reviews your book before publishing it.</p><p>If the ISBN is already in our catalog, your copy appears under that title with its own price and condition.</p><p>Track availability and sales in My listings. You can withdraw an unreserved copy.</p><small>Local demo · The store handles checkout and shipping. There are no real payouts.</small></section></div>
+</main></body></html>

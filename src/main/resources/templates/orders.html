@@ -1,0 +1,6 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<h1>Orders</h1><div th:fragment="list" class="scroll"><p th:if="${orders.isEmpty()}">No orders yet.</p>
+<table th:unless="${orders.isEmpty()}"><thead><tr><th>Order</th><th>Date</th><th th:if="${staff}">Customer</th><th>Status</th><th>Total</th></tr></thead>
+<tbody><tr th:each="o:${orders}"><td data-label="Order"><a th:href="${(staff?'/admin':'')+'/orders/'+o.order_id}">[[${o.order_number}]]</a></td><td data-label="Date">[[${#dates.format(o.created_at,'dd MMM yyyy')}]]</td><td data-label="Customer" th:if="${staff}">[[${o.full_name}]]</td><td data-label="Status"><span class="tag">[[${#strings.replace(o.status,'_',' ')}]]</span> <small th:if="${o.cancellation_requested_at!=null and o.status=='paid'}">Refund requested</small></td><td data-label="Total">EGP [[${o.total}]]</td></tr></tbody></table></div>
+</main></body></html>

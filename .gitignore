@@ -1,0 +1,6 @@
+.local/
+target/
+.env
+.idea/
+*.log
+outbox/

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" th:replace="~{layout :: shell(~{::main})}"><body><main>
+<h1>Books</h1><p>Save a title, open it to add variants, then set stock in <a href="/admin/inventory">Inventory</a>.</p>
+<details><summary>Authors</summary>
+<form class="fields mb-3" method="post" action="/admin/reference" ><input type="hidden" name="_csrf" th:value="${proof}">
+<input type="hidden" name="kind" value="author"><input type="hidden" name="id" value="0">
+<label>New author<input name="name" required ></label>
+<label>Biography<input name="bio" ></label><button>Add</button></form>
+<form class="fields mb-3" method="post" action="/admin/reference" th:each="x:${authors}"><input type="hidden" name="_csrf" th:value="${proof}">
+<input type="hidden" name="kind" value="author"><input type="hidden" name="id" th:value="${x.author_id}">
+<label>author<input name="name" required th:value="${x.full_name}"></label>
+<label>Biography<input name="bio" th:value="${x.biography}"></label><button>Save</button></form></details>
+<details><summary>Categories</summary>
+<form class="fields mb-3" method="post" action="/admin/reference" ><input type="hidden" name="_csrf" th:value="${proof}">
+<input type="hidden" name="kind" value="category"><input type="hidden" name="id" value="0">
+<label>New category<input name="name" required ></label>
+<label><input type="checkbox" name="active" checked> Active</label><button>Add</button></form>
+<form class="fields mb-3" method="post" action="/admin/reference" th:each="x:${categories}"><input type="hidden" name="_csrf" th:value="${proof}">
+<input type="hidden" name="kind" value="category"><input type="hidden" name="id" th:value="${x.category_id}">
+<label>category<input name="name" required th:value="${x.name}"></label>
+<label><input type="checkbox" name="active" th:checked="${x.is_active}"> Active</label><button>Save</button></form></details>
+<details><summary>Add book</summary><div th:with="b=${null}"><form th:replace="~{catalog :: titleForm}"></form></div></details>
+<h2>Catalog</h2><details th:each="b:${books}"><summary>[[${b.title}]] · [[${b.isbn13 ?: b.internal_code}]] [[${b.is_active?'':'· Inactive'}]]</summary>
+<form th:replace="~{catalog :: titleForm}"></form>
+<h3 class="mt-4">Variants</h3>
+<div th:each="v:${variants}" th:if="${v.book_id==b.book_id}"><form th:replace="~{catalog :: variantForm}"></form></div>
+<details><summary>New variant</summary><div th:with="v=${null}"><form th:replace="~{catalog :: variantForm}"></form></div></details></details>
+<th:block th:if="false"><form th:fragment="titleForm" class="fields" method="post" action="/admin/catalog"><input type="hidden" name="_csrf" th:value="${proof}">
+<input type="hidden" name="bookId" th:value="${b?.book_id ?: 0}">
+<label>Title<input name="title" th:value="${b?.title}" required></label>
+<label>ISBN-13 · optional<input name="isbn" th:value="${b?.isbn13}" placeholder="Auto code if blank"></label>
+<label>Description<input name="description" th:value="${b?.description}" ></label>
+<label>Publisher<input name="publisher" th:value="${b?.publisher}" ></label>
+<label>Year<input name="year" th:value="${b?.publication_year}" ></label>
+<label>Edition<input name="edition" th:value="${b?.edition}" ></label>
+<label>Category<select name="categoryId" required><option th:each="c:${categories}" th:value="${c.category_id}" th:selected="${c.category_id==b?.category_id}">[[${c.name}]]</option></select></label>
+<label>Authors · Ctrl for multiple<select name="authors" multiple required><option th:each="a:${authors}" th:value="${a.author_id}" th:selected="${b!=null and #strings.contains(','+b.ids+',',','+a.author_id+',')}">[[${a.full_name}]]</option></select></label>
+<label>Status<select name="active"><option value="true">Active</option><option value="false" th:selected="${b!=null and !b.is_active}">Inactive</option></select></label><button>Save book</button></form></th:block>
+<th:block th:if="false"><form th:fragment="variantForm" class="fields panel" method="post" action="/admin/variants"><input type="hidden" name="_csrf" th:value="${proof}">
+<input type="hidden" name="bookId" th:value="${b.book_id}"><input type="hidden" name="variantId" th:value="${v?.variant_id ?: 0}">
+<label>SKU<input name="sku" th:value="${v?.sku}" required></label>
+<label>Condition<select name="condition"><option>new</option><option th:selected="${v?.condition=='used'}">used</option></select></label>
+<label>Notes<input name="notes" th:value="${v?.condition_notes}"></label><label>EGP<input type="number" min="0" step=".01" name="price" required th:value="${v?.unit_price}"></label>
+<label>Status<select name="active"><option value="true">Active</option><option value="false" th:selected="${v!=null and !v.enabled}">Inactive</option></select></label><button th:text="${v==null?'Add variant':'Save variant'}"></button></form></th:block>
+</main></body></html>
